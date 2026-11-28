@@ -1,4 +1,4 @@
-#[derive(PartialEq, Copy, Clone)]
+#[derive(PartialEq, Copy, Clone, Debug)]
 pub enum PieceType {
     Knight,
     King,
@@ -25,6 +25,7 @@ pub struct Square {
     has_moved: bool,
 }
 
+#[derive(Clone, Copy)]
 pub struct Board {
     a1: Square,
     a2: Square,
@@ -94,74 +95,246 @@ pub struct Board {
 }
 
 fn main() {
-    let board = create_board();
-    move_piece(&mut board, "a2", "a3");
+    let mut board = create_board();
+    move_piece(board, "a2", "a3");
+    let square = string_to_square(&board, "a2");
+    println!(
+        "Main: Square a2 has piece: {}",
+        format!("{:?}", square.piece)
+    );
+    println!(
+        "Main: Square a2 has piece: {}",
+        format!("{:?}", board.a2.piece)
+    );
+    if board.a3.piece == PieceType::Pawn {
+        println!("Main:Sucess!");
+    } else {
+        println!("Main: Failure!");
+    }
 }
 
-fn get_legal_moves<'a>(board: &'a Board, square: &Square) -> Vec<&'a Square> {
+fn move_piece(mut board: Board, from: &str, to: &str) {
+    println!(
+        "Move Piece: a2 has piece: {}",
+        format!("{:?}", board.a2.piece)
+    );
+    let legal_moves = get_legal_moves(&board, from);
+    let mut is_legal: bool = false;
+    let to_legal: &Square = string_to_square(&board, to);
+    for l_square in legal_moves {
+        if l_square == to_legal {
+            is_legal = true;
+        };
+    }
+    if is_legal == false {
+        println!(
+            "Move Piece: Failed to find legal move {} from square {}",
+            to, from
+        );
+    }
+    if is_legal == true {
+        println!("Move Piece: Found legal move");
+        let board_copy = board.clone();
+        let to_square: &mut Square = string_to_square_mut(&mut board, to);
+        let from_square: &Square = string_to_square(&board_copy, from);
+
+        to_square.piece = from_square.piece;
+        to_square.color = from_square.color;
+
+        let from_square_2: &mut Square = string_to_square_mut(&mut board, from);
+
+        from_square_2.piece = PieceType::None;
+        from_square_2.color = Color::None;
+    }
+}
+
+fn get_legal_moves<'a>(board: &'a Board, loc: &str) -> Vec<&'a Square> {
     let mut legal_moves: Vec<&Square> = Vec::new();
     let mut possible_moves: Vec<&Square> = Vec::new();
+    let square: &Square = string_to_square(board, loc);
+    println!(
+        "Get Legal Moves: Square {loc} has piece: {}",
+        format!("{:?}", square.piece)
+    );
     match square.piece {
         PieceType::Knight => {
-            possible_moves.push(get_square(board, square.rank + 2, add_file(square.file, 1)));
-            possible_moves.push(get_square(board, square.rank + 1, add_file(square.file, 2)));
-            possible_moves.push(get_square(board, square.rank + 2, sub_file(square.file, 1)));
-            possible_moves.push(get_square(board, square.rank + 1, sub_file(square.file, 2)));
-            possible_moves.push(get_square(board, square.rank - 2, add_file(square.file, 1)));
-            possible_moves.push(get_square(board, square.rank - 1, add_file(square.file, 2)));
-            possible_moves.push(get_square(board, square.rank - 2, sub_file(square.file, 1)));
-            possible_moves.push(get_square(board, square.rank - 1, sub_file(square.file, 2)));
+            possible_moves.push(string_to_square(
+                board,
+                &format!("{}{}", square.rank + 2, add_file(square.file, 1)),
+            ));
+            possible_moves.push(string_to_square(
+                board,
+                &format!("{}{}", square.rank + 1, add_file(square.file, 2)),
+            ));
+            possible_moves.push(string_to_square(
+                board,
+                &format!("{}{}", square.rank + 2, sub_file(square.file, 1)),
+            ));
+            possible_moves.push(string_to_square(
+                board,
+                &format!("{}{}", square.rank + 1, sub_file(square.file, 2)),
+            ));
+            possible_moves.push(string_to_square(
+                board,
+                &format!("{}{}", square.rank - 2, add_file(square.file, 1)),
+            ));
+            possible_moves.push(string_to_square(
+                board,
+                &format!("{}{}", square.rank - 1, add_file(square.file, 2)),
+            ));
+            possible_moves.push(string_to_square(
+                board,
+                &format!("{}{}", square.rank - 2, sub_file(square.file, 1)),
+            ));
+            possible_moves.push(string_to_square(
+                board,
+                &format!("{}{}", square.rank - 1, sub_file(square.file, 2)),
+            ));
         }
         PieceType::Bishop => {
             for i in 1..=8 {
-                possible_moves.push(get_square(board, square.rank + i, add_file(square.file, i)));
-                possible_moves.push(get_square(board, square.rank + i, sub_file(square.file, i)));
-                possible_moves.push(get_square(board, square.rank - i, add_file(square.file, i)));
-                possible_moves.push(get_square(board, square.rank - i, sub_file(square.file, i)));
+                possible_moves.push(string_to_square(
+                    board,
+                    &format!("{}{}", square.rank + i, add_file(square.file, i)),
+                ));
+                possible_moves.push(string_to_square(
+                    board,
+                    &format!("{}{}", square.rank + i, sub_file(square.file, i)),
+                ));
+                possible_moves.push(string_to_square(
+                    board,
+                    &format!("{}{}", square.rank - i, add_file(square.file, i)),
+                ));
+                possible_moves.push(string_to_square(
+                    board,
+                    &format!("{}{}", square.rank - i, sub_file(square.file, i)),
+                ));
             }
         }
         PieceType::Rook => {
             for i in 1..=8 {
-                possible_moves.push(get_square(board, square.rank + i, square.file));
-                possible_moves.push(get_square(board, square.rank, add_file(square.file, i)));
-                possible_moves.push(get_square(board, square.rank - i, square.file));
-                possible_moves.push(get_square(board, square.rank, sub_file(square.file, i)));
+                possible_moves.push(string_to_square(
+                    board,
+                    &format!("{}{}", square.rank + i, square.file),
+                ));
+                possible_moves.push(string_to_square(
+                    board,
+                    &format!("{}{}", square.rank, add_file(square.file, i)),
+                ));
+                possible_moves.push(string_to_square(
+                    board,
+                    &format!("{}{}", square.rank - i, square.file),
+                ));
+                possible_moves.push(string_to_square(
+                    board,
+                    &format!("{}{}", square.rank, sub_file(square.file, i)),
+                ));
             }
         }
         PieceType::Queen => {
             for i in 1..=8 {
-                possible_moves.push(get_square(board, square.rank + i, square.file));
-                possible_moves.push(get_square(board, square.rank, add_file(square.file, i)));
-                possible_moves.push(get_square(board, square.rank - i, square.file));
-                possible_moves.push(get_square(board, square.rank, sub_file(square.file, i)));
-                possible_moves.push(get_square(board, square.rank + i, add_file(square.file, i)));
-                possible_moves.push(get_square(board, square.rank + i, sub_file(square.file, i)));
-                possible_moves.push(get_square(board, square.rank - i, add_file(square.file, i)));
-                possible_moves.push(get_square(board, square.rank - i, sub_file(square.file, i)));
+                possible_moves.push(string_to_square(
+                    board,
+                    &format!("{}{}", square.rank + i, square.file),
+                ));
+                possible_moves.push(string_to_square(
+                    board,
+                    &format!("{}{}", square.rank, add_file(square.file, i)),
+                ));
+                possible_moves.push(string_to_square(
+                    board,
+                    &format!("{}{}", square.rank - i, square.file),
+                ));
+                possible_moves.push(string_to_square(
+                    board,
+                    &format!("{}{}", square.rank, sub_file(square.file, i)),
+                ));
+                possible_moves.push(string_to_square(
+                    board,
+                    &format!("{}{}", square.rank + i, add_file(square.file, i)),
+                ));
+                possible_moves.push(string_to_square(
+                    board,
+                    &format!("{}{}", square.rank + i, sub_file(square.file, i)),
+                ));
+                possible_moves.push(string_to_square(
+                    board,
+                    &format!("{}{}", square.rank - i, add_file(square.file, i)),
+                ));
+                possible_moves.push(string_to_square(
+                    board,
+                    &format!("{}{}", square.rank - i, sub_file(square.file, i)),
+                ));
             }
         }
         PieceType::King => {
-            possible_moves.push(get_square(board, square.rank + 1, square.file));
-            possible_moves.push(get_square(board, square.rank, add_file(square.file, 1)));
-            possible_moves.push(get_square(board, square.rank - 1, square.file));
-            possible_moves.push(get_square(board, square.rank, sub_file(square.file, 1)));
-            possible_moves.push(get_square(board, square.rank + 1, add_file(square.file, 1)));
-            possible_moves.push(get_square(board, square.rank + 1, sub_file(square.file, 1)));
-            possible_moves.push(get_square(board, square.rank - 1, add_file(square.file, 1)));
-            possible_moves.push(get_square(board, square.rank - 1, sub_file(square.file, 1)));
+            possible_moves.push(string_to_square(
+                board,
+                &format!("{}{}", square.rank + 1, square.file),
+            ));
+            possible_moves.push(string_to_square(
+                board,
+                &format!("{}{}", square.rank, add_file(square.file, 1)),
+            ));
+            possible_moves.push(string_to_square(
+                board,
+                &format!("{}{}", square.rank - 1, square.file),
+            ));
+            possible_moves.push(string_to_square(
+                board,
+                &format!("{}{}", square.rank, sub_file(square.file, 1)),
+            ));
+            possible_moves.push(string_to_square(
+                board,
+                &format!("{}{}", square.rank + 1, add_file(square.file, 1)),
+            ));
+            possible_moves.push(string_to_square(
+                board,
+                &format!("{}{}", square.rank + 1, sub_file(square.file, 1)),
+            ));
+            possible_moves.push(string_to_square(
+                board,
+                &format!("{}{}", square.rank - 1, add_file(square.file, 1)),
+            ));
+            possible_moves.push(string_to_square(
+                board,
+                &format!("{}{}", square.rank - 1, sub_file(square.file, 1)),
+            ));
         }
         PieceType::Pawn => {
             if square.has_moved == false {
-                possible_moves.push(get_square(board, square.rank + 2, square.file));
+                possible_moves.push(string_to_square(
+                    board,
+                    &format!("{}{}", square.rank + 2, square.file),
+                ));
             }
-            possible_moves.push(get_square(board, square.rank + 1, square.file));
-            if get_square(board, square.rank + 1, add_file(square.file, 1)).piece != PieceType::None
+            possible_moves.push(string_to_square(
+                board,
+                &format!("{}{}", square.rank + 1, square.file),
+            ));
+            if string_to_square(
+                board,
+                &format!("{}{}", square.rank + 1, add_file(square.file, 1)),
+            )
+            .piece
+                != PieceType::None
             {
-                possible_moves.push(get_square(board, square.rank + 1, add_file(square.file, 1)));
+                possible_moves.push(string_to_square(
+                    board,
+                    &format!("{}{}", square.rank + 1, add_file(square.file, 1)),
+                ));
             }
-            if get_square(board, square.rank + 1, sub_file(square.file, 1)).piece != PieceType::None
+            if string_to_square(
+                board,
+                &format!("{}{}", square.rank + 1, sub_file(square.file, 1)),
+            )
+            .piece
+                != PieceType::None
             {
-                possible_moves.push(get_square(board, square.rank + 1, sub_file(square.file, 1)));
+                possible_moves.push(string_to_square(
+                    board,
+                    &format!("{}{}", square.rank + 1, sub_file(square.file, 1)),
+                ));
             }
         }
         PieceType::None => (),
@@ -169,17 +342,23 @@ fn get_legal_moves<'a>(board: &'a Board, square: &Square) -> Vec<&'a Square> {
     for p_square in possible_moves {
         if p_square.color == square.color || p_square.rank == 9 || p_square.file == 'i' {
             continue;
+        } else {
+            legal_moves.push(p_square);
         }
-        legal_moves.push(p_square);
     }
     return legal_moves;
 }
 
-fn get_square<'a>(board: &Board, square: &str) -> &'a Square {
-    let rank = square.chars().nth(2);
-    let file = square.chars().nth(1);
+fn string_to_square<'a>(board: &'a Board, square: &str) -> &'a Square {
+    println!(
+        "String to Square: {square} has piece: {}",
+        format!("{:?}", board.a2.piece)
+    );
+    let rank = square.chars().nth(0).unwrap();
+    let file = square.chars().nth(1).unwrap();
+    println!("String to Square: Finding square at {}{}", rank, file);
     match rank {
-        1 => match file {
+        '1' => match file {
             'a' => return &board.a1,
             'b' => return &board.b1,
             'c' => return &board.c1,
@@ -190,7 +369,7 @@ fn get_square<'a>(board: &Board, square: &str) -> &'a Square {
             'h' => return &board.h1,
             _ => return &board.i9,
         },
-        2 => match file {
+        '2' => match file {
             'a' => return &board.a2,
             'b' => return &board.b2,
             'c' => return &board.c2,
@@ -201,7 +380,7 @@ fn get_square<'a>(board: &Board, square: &str) -> &'a Square {
             'h' => return &board.h2,
             _ => return &board.i9,
         },
-        3 => match file {
+        '3' => match file {
             'a' => return &board.a3,
             'b' => return &board.b3,
             'c' => return &board.c3,
@@ -212,7 +391,7 @@ fn get_square<'a>(board: &Board, square: &str) -> &'a Square {
             'h' => return &board.h3,
             _ => return &board.i9,
         },
-        4 => match file {
+        '4' => match file {
             'a' => return &board.a4,
             'b' => return &board.b4,
             'c' => return &board.c4,
@@ -223,7 +402,7 @@ fn get_square<'a>(board: &Board, square: &str) -> &'a Square {
             'h' => return &board.h4,
             _ => return &board.i9,
         },
-        5 => match file {
+        '5' => match file {
             'a' => return &board.a5,
             'b' => return &board.b5,
             'c' => return &board.c5,
@@ -234,7 +413,7 @@ fn get_square<'a>(board: &Board, square: &str) -> &'a Square {
             'h' => return &board.h5,
             _ => return &board.i9,
         },
-        6 => match file {
+        '6' => match file {
             'a' => return &board.a6,
             'b' => return &board.b6,
             'c' => return &board.c6,
@@ -245,7 +424,7 @@ fn get_square<'a>(board: &Board, square: &str) -> &'a Square {
             'h' => return &board.h6,
             _ => return &board.i9,
         },
-        7 => match file {
+        '7' => match file {
             'a' => return &board.a7,
             'b' => return &board.b7,
             'c' => return &board.c7,
@@ -256,7 +435,7 @@ fn get_square<'a>(board: &Board, square: &str) -> &'a Square {
             'h' => return &board.h7,
             _ => return &board.i9,
         },
-        8 => match file {
+        '8' => match file {
             'a' => return &board.a8,
             'b' => return &board.b8,
             'c' => return &board.c8,
@@ -271,20 +450,100 @@ fn get_square<'a>(board: &Board, square: &str) -> &'a Square {
     };
 }
 
-fn move_piece(board: &mut Board, from: &str, to: &str) {
-    let legal_moves = get_legal_moves(board, from);
-    let mut is_legal: bool = false;
-    for l_square in legal_moves {
-        if l_square == to {
-            is_legal = true;
-        };
-    }
-    if is_legal == true {
-        to.piece = from.piece;
-        to.color = from.color;
-        from.piece = PieceType::None;
-        from.color = Color::None;
-    }
+fn string_to_square_mut<'a>(board: &'a mut Board, square: &str) -> &'a mut Square {
+    let rank = square.chars().nth(1).unwrap();
+    let file = square.chars().nth(0).unwrap();
+    match rank {
+        '1' => match file {
+            'a' => return &mut board.a1,
+            'b' => return &mut board.b1,
+            'c' => return &mut board.c1,
+            'd' => return &mut board.d1,
+            'e' => return &mut board.e1,
+            'f' => return &mut board.f1,
+            'g' => return &mut board.g1,
+            'h' => return &mut board.h1,
+            _ => return &mut board.i9,
+        },
+        '2' => match file {
+            'a' => return &mut board.a2,
+            'b' => return &mut board.b2,
+            'c' => return &mut board.c2,
+            'd' => return &mut board.d2,
+            'e' => return &mut board.e2,
+            'f' => return &mut board.f2,
+            'g' => return &mut board.g2,
+            'h' => return &mut board.h2,
+            _ => return &mut board.i9,
+        },
+        '3' => match file {
+            'a' => return &mut board.a3,
+            'b' => return &mut board.b3,
+            'c' => return &mut board.c3,
+            'd' => return &mut board.d3,
+            'e' => return &mut board.e3,
+            'f' => return &mut board.f3,
+            'g' => return &mut board.g3,
+            'h' => return &mut board.h3,
+            _ => return &mut board.i9,
+        },
+        '4' => match file {
+            'a' => return &mut board.a4,
+            'b' => return &mut board.b4,
+            'c' => return &mut board.c4,
+            'd' => return &mut board.d4,
+            'e' => return &mut board.e4,
+            'f' => return &mut board.f4,
+            'g' => return &mut board.g4,
+            'h' => return &mut board.h4,
+            _ => return &mut board.i9,
+        },
+        '5' => match file {
+            'a' => return &mut board.a5,
+            'b' => return &mut board.b5,
+            'c' => return &mut board.c5,
+            'd' => return &mut board.d5,
+            'e' => return &mut board.e5,
+            'f' => return &mut board.f5,
+            'g' => return &mut board.g5,
+            'h' => return &mut board.h5,
+            _ => return &mut board.i9,
+        },
+        '6' => match file {
+            'a' => return &mut board.a6,
+            'b' => return &mut board.b6,
+            'c' => return &mut board.c6,
+            'd' => return &mut board.d6,
+            'e' => return &mut board.e6,
+            'f' => return &mut board.f6,
+            'g' => return &mut board.g6,
+            'h' => return &mut board.h6,
+            _ => return &mut board.i9,
+        },
+        '7' => match file {
+            'a' => return &mut board.a7,
+            'b' => return &mut board.b7,
+            'c' => return &mut board.c7,
+            'd' => return &mut board.d7,
+            'e' => return &mut board.e7,
+            'f' => return &mut board.f7,
+            'g' => return &mut board.g7,
+            'h' => return &mut board.h7,
+            _ => return &mut board.i9,
+        },
+        '8' => match file {
+            'a' => return &mut board.a8,
+            'b' => return &mut board.b8,
+            'c' => return &mut board.c8,
+            'd' => return &mut board.d8,
+            'e' => return &mut board.e8,
+            'f' => return &mut board.f8,
+            'g' => return &mut board.g8,
+            'h' => return &mut board.h8,
+            _ => return &mut board.i9,
+        },
+        _ => return &mut board.i9,
+    };
 }
 
 fn add_file(a: char, b: u8) -> char {
