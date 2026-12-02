@@ -16,10 +16,17 @@ pub enum Color {
     None,
 }
 
+#[derive(PartialEq)]
+pub struct State {
+    turn: Color,
+    legal: bool,
+    win: bool,
+}
+
 #[derive(Clone, Copy, PartialEq, Debug)]
 pub struct Square {
     file: char,
-    rank: u8,
+    rank: i8,
     piece: PieceType,
     color: Color,
     has_moved: bool,
@@ -96,121 +103,251 @@ pub struct Board {
 use std::io;
 fn main() {
     let mut board = create_board();
+    let mut state = State {
+        turn: Color::White,
+        legal: false,
+        win: false,
+    };
     loop {
-        {
-            println!(
-                "{} {} {} {} {} {} {} {}",
-                format!("{:?}", board.a8.piece),
-                format!("{:?}", board.b8.piece),
-                format!("{:?}", board.c8.piece),
-                format!("{:?}", board.d8.piece),
-                format!("{:?}", board.e8.piece),
-                format!("{:?}", board.f8.piece),
-                format!("{:?}", board.g8.piece),
-                format!("{:?}", board.h8.piece)
-            );
-            println!(
-                "{} {} {} {} {} {} {} {}",
-                format!("{:?}", board.a7.piece),
-                format!("{:?}", board.b7.piece),
-                format!("{:?}", board.c7.piece),
-                format!("{:?}", board.d7.piece),
-                format!("{:?}", board.e7.piece),
-                format!("{:?}", board.f7.piece),
-                format!("{:?}", board.g7.piece),
-                format!("{:?}", board.h7.piece)
-            );
-            println!(
-                "{} {} {} {} {} {} {} {}",
-                format!("{:?}", board.a6.piece),
-                format!("{:?}", board.b6.piece),
-                format!("{:?}", board.c6.piece),
-                format!("{:?}", board.d6.piece),
-                format!("{:?}", board.e6.piece),
-                format!("{:?}", board.f6.piece),
-                format!("{:?}", board.g6.piece),
-                format!("{:?}", board.h6.piece)
-            );
-            println!(
-                "{} {} {} {} {} {} {} {}",
-                format!("{:?}", board.a5.piece),
-                format!("{:?}", board.b5.piece),
-                format!("{:?}", board.c5.piece),
-                format!("{:?}", board.d5.piece),
-                format!("{:?}", board.e5.piece),
-                format!("{:?}", board.f5.piece),
-                format!("{:?}", board.g5.piece),
-                format!("{:?}", board.h5.piece)
-            );
-            println!(
-                "{} {} {} {} {} {} {} {}",
-                format!("{:?}", board.a4.piece),
-                format!("{:?}", board.b4.piece),
-                format!("{:?}", board.c4.piece),
-                format!("{:?}", board.d4.piece),
-                format!("{:?}", board.e4.piece),
-                format!("{:?}", board.f4.piece),
-                format!("{:?}", board.g4.piece),
-                format!("{:?}", board.h4.piece)
-            );
-            println!(
-                "{} {} {} {} {} {} {} {}",
-                format!("{:?}", board.a3.piece),
-                format!("{:?}", board.b3.piece),
-                format!("{:?}", board.c3.piece),
-                format!("{:?}", board.d3.piece),
-                format!("{:?}", board.e3.piece),
-                format!("{:?}", board.f3.piece),
-                format!("{:?}", board.g3.piece),
-                format!("{:?}", board.h3.piece)
-            );
-            println!(
-                "{} {} {} {} {} {} {} {}",
-                format!("{:?}", board.a2.piece),
-                format!("{:?}", board.b2.piece),
-                format!("{:?}", board.c2.piece),
-                format!("{:?}", board.d2.piece),
-                format!("{:?}", board.e2.piece),
-                format!("{:?}", board.f2.piece),
-                format!("{:?}", board.g2.piece),
-                format!("{:?}", board.h2.piece)
-            );
-            println!(
-                "{} {} {} {} {} {} {} {}",
-                format!("{:?}", board.a1.piece),
-                format!("{:?}", board.b1.piece),
-                format!("{:?}", board.c1.piece),
-                format!("{:?}", board.d1.piece),
-                format!("{:?}", board.e1.piece),
-                format!("{:?}", board.f1.piece),
-                format!("{:?}", board.g1.piece),
-                format!("{:?}", board.h1.piece)
-            );
-        }
-        let mut line: String = String::new();
-        io::stdin().read_line(&mut line).expect("Invalid move!");
+        if state.win == false {
+            if state.turn == Color::White {
+                {
+                    println!("White to move");
+                    println!(
+                        "{} {} {} {} {} {} {} {}",
+                        format!("{:?}", board.a8.piece),
+                        format!("{:?}", board.b8.piece),
+                        format!("{:?}", board.c8.piece),
+                        format!("{:?}", board.d8.piece),
+                        format!("{:?}", board.e8.piece),
+                        format!("{:?}", board.f8.piece),
+                        format!("{:?}", board.g8.piece),
+                        format!("{:?}", board.h8.piece)
+                    );
+                    println!(
+                        "{} {} {} {} {} {} {} {}",
+                        format!("{:?}", board.a7.piece),
+                        format!("{:?}", board.b7.piece),
+                        format!("{:?}", board.c7.piece),
+                        format!("{:?}", board.d7.piece),
+                        format!("{:?}", board.e7.piece),
+                        format!("{:?}", board.f7.piece),
+                        format!("{:?}", board.g7.piece),
+                        format!("{:?}", board.h7.piece)
+                    );
+                    println!(
+                        "{} {} {} {} {} {} {} {}",
+                        format!("{:?}", board.a6.piece),
+                        format!("{:?}", board.b6.piece),
+                        format!("{:?}", board.c6.piece),
+                        format!("{:?}", board.d6.piece),
+                        format!("{:?}", board.e6.piece),
+                        format!("{:?}", board.f6.piece),
+                        format!("{:?}", board.g6.piece),
+                        format!("{:?}", board.h6.piece)
+                    );
+                    println!(
+                        "{} {} {} {} {} {} {} {}",
+                        format!("{:?}", board.a5.piece),
+                        format!("{:?}", board.b5.piece),
+                        format!("{:?}", board.c5.piece),
+                        format!("{:?}", board.d5.piece),
+                        format!("{:?}", board.e5.piece),
+                        format!("{:?}", board.f5.piece),
+                        format!("{:?}", board.g5.piece),
+                        format!("{:?}", board.h5.piece)
+                    );
+                    println!(
+                        "{} {} {} {} {} {} {} {}",
+                        format!("{:?}", board.a4.piece),
+                        format!("{:?}", board.b4.piece),
+                        format!("{:?}", board.c4.piece),
+                        format!("{:?}", board.d4.piece),
+                        format!("{:?}", board.e4.piece),
+                        format!("{:?}", board.f4.piece),
+                        format!("{:?}", board.g4.piece),
+                        format!("{:?}", board.h4.piece)
+                    );
+                    println!(
+                        "{} {} {} {} {} {} {} {}",
+                        format!("{:?}", board.a3.piece),
+                        format!("{:?}", board.b3.piece),
+                        format!("{:?}", board.c3.piece),
+                        format!("{:?}", board.d3.piece),
+                        format!("{:?}", board.e3.piece),
+                        format!("{:?}", board.f3.piece),
+                        format!("{:?}", board.g3.piece),
+                        format!("{:?}", board.h3.piece)
+                    );
+                    println!(
+                        "{} {} {} {} {} {} {} {}",
+                        format!("{:?}", board.a2.piece),
+                        format!("{:?}", board.b2.piece),
+                        format!("{:?}", board.c2.piece),
+                        format!("{:?}", board.d2.piece),
+                        format!("{:?}", board.e2.piece),
+                        format!("{:?}", board.f2.piece),
+                        format!("{:?}", board.g2.piece),
+                        format!("{:?}", board.h2.piece)
+                    );
+                    println!(
+                        "{} {} {} {} {} {} {} {}",
+                        format!("{:?}", board.a1.piece),
+                        format!("{:?}", board.b1.piece),
+                        format!("{:?}", board.c1.piece),
+                        format!("{:?}", board.d1.piece),
+                        format!("{:?}", board.e1.piece),
+                        format!("{:?}", board.f1.piece),
+                        format!("{:?}", board.g1.piece),
+                        format!("{:?}", board.h1.piece)
+                    );
+                }
+                let mut line: String = String::new();
+                io::stdin().read_line(&mut line).expect("Invalid move!");
+                if line.split(" ").count() != 2 {
+                    println!("Invalid move!");
+                    continue;
+                }
 
-        let to: &str = line.split(" ").nth(1).unwrap();
-        let from: &str = line.split(" ").nth(0).unwrap();
-        if string_to_square(&board, from).piece == PieceType::None {
-            println!("Invalid move!");
-            continue;
+                let to: &str = line.split(" ").nth(1).unwrap();
+                let from: &str = line.split(" ").nth(0).unwrap();
+                if string_to_square(&board, from).piece == PieceType::None
+                    || string_to_square(&board, from).color != state.turn
+                {
+                    println!("Invalid move!");
+                    continue;
+                } else {
+                    move_piece(&mut board, from, to, &mut state);
+                    if state.legal == false {
+                        continue;
+                    }
+                    state.turn = Color::Black;
+                    continue;
+                }
+            } else {
+                {
+                    println!("Black to move");
+                    println!(
+                        "{} {} {} {} {} {} {} {}",
+                        format!("{:?}", board.h1.piece),
+                        format!("{:?}", board.g1.piece),
+                        format!("{:?}", board.f1.piece),
+                        format!("{:?}", board.e1.piece),
+                        format!("{:?}", board.d1.piece),
+                        format!("{:?}", board.c1.piece),
+                        format!("{:?}", board.b1.piece),
+                        format!("{:?}", board.a1.piece)
+                    );
+                    println!(
+                        "{} {} {} {} {} {} {} {}",
+                        format!("{:?}", board.h2.piece),
+                        format!("{:?}", board.g2.piece),
+                        format!("{:?}", board.f2.piece),
+                        format!("{:?}", board.e2.piece),
+                        format!("{:?}", board.d2.piece),
+                        format!("{:?}", board.c2.piece),
+                        format!("{:?}", board.b2.piece),
+                        format!("{:?}", board.a2.piece)
+                    );
+                    println!(
+                        "{} {} {} {} {} {} {} {}",
+                        format!("{:?}", board.h3.piece),
+                        format!("{:?}", board.g3.piece),
+                        format!("{:?}", board.f3.piece),
+                        format!("{:?}", board.e3.piece),
+                        format!("{:?}", board.d3.piece),
+                        format!("{:?}", board.c3.piece),
+                        format!("{:?}", board.b3.piece),
+                        format!("{:?}", board.a3.piece)
+                    );
+                    println!(
+                        "{} {} {} {} {} {} {} {}",
+                        format!("{:?}", board.h4.piece),
+                        format!("{:?}", board.g4.piece),
+                        format!("{:?}", board.f4.piece),
+                        format!("{:?}", board.e4.piece),
+                        format!("{:?}", board.d4.piece),
+                        format!("{:?}", board.c4.piece),
+                        format!("{:?}", board.b4.piece),
+                        format!("{:?}", board.a4.piece)
+                    );
+                    println!(
+                        "{} {} {} {} {} {} {} {}",
+                        format!("{:?}", board.h5.piece),
+                        format!("{:?}", board.g5.piece),
+                        format!("{:?}", board.f5.piece),
+                        format!("{:?}", board.e5.piece),
+                        format!("{:?}", board.d5.piece),
+                        format!("{:?}", board.c5.piece),
+                        format!("{:?}", board.b5.piece),
+                        format!("{:?}", board.a5.piece)
+                    );
+                    println!(
+                        "{} {} {} {} {} {} {} {}",
+                        format!("{:?}", board.h6.piece),
+                        format!("{:?}", board.g6.piece),
+                        format!("{:?}", board.f6.piece),
+                        format!("{:?}", board.e6.piece),
+                        format!("{:?}", board.d6.piece),
+                        format!("{:?}", board.c6.piece),
+                        format!("{:?}", board.b6.piece),
+                        format!("{:?}", board.a6.piece)
+                    );
+                    println!(
+                        "{} {} {} {} {} {} {} {}",
+                        format!("{:?}", board.h7.piece),
+                        format!("{:?}", board.g7.piece),
+                        format!("{:?}", board.f7.piece),
+                        format!("{:?}", board.e7.piece),
+                        format!("{:?}", board.d7.piece),
+                        format!("{:?}", board.c7.piece),
+                        format!("{:?}", board.b7.piece),
+                        format!("{:?}", board.a7.piece)
+                    );
+                    println!(
+                        "{} {} {} {} {} {} {} {}",
+                        format!("{:?}", board.h8.piece),
+                        format!("{:?}", board.g8.piece),
+                        format!("{:?}", board.f8.piece),
+                        format!("{:?}", board.e8.piece),
+                        format!("{:?}", board.d8.piece),
+                        format!("{:?}", board.c8.piece),
+                        format!("{:?}", board.b8.piece),
+                        format!("{:?}", board.a8.piece)
+                    );
+                }
+                let mut line: String = String::new();
+                io::stdin().read_line(&mut line).expect("Invalid move!");
+
+                let to: &str = line.split(" ").nth(1).unwrap();
+                let from: &str = line.split(" ").nth(0).unwrap();
+                if string_to_square(&board, from).piece == PieceType::None
+                    || string_to_square(&board, from).color != state.turn
+                {
+                    println!("Invalid move!");
+                    continue;
+                } else {
+                    move_piece(&mut board, from, to, &mut state);
+                    if state.legal == false {
+                        continue;
+                    }
+                    state.turn = Color::White;
+                    continue;
+                }
+            }
         } else {
-            move_piece(&mut board, from, to);
-            continue;
+            if state.turn == Color::Black {
+                state.turn = Color::White;
+            } else {
+                state.turn = Color::Black;
+            };
+            println!("{} wins!", format!("{:?}", state.turn));
+            break;
         }
-
-        break;
-    }
-
-    if board.a3.piece == PieceType::Pawn && board.a2.piece == PieceType::None {
-        println!("Main:Sucess!");
-    } else {
-        println!("Main: Failure!");
     }
 }
 
-fn move_piece(mut board: &mut Board, from: &str, to: &str) {
+fn move_piece(mut board: &mut Board, from: &str, to: &str, state: &mut State) {
     let legal_moves = get_legal_moves(&board, from);
     let mut is_legal: bool = false;
     let to_legal: &Square = string_to_square(&board, to);
@@ -222,16 +359,103 @@ fn move_piece(mut board: &mut Board, from: &str, to: &str) {
 
     if is_legal {
         let board_copy = board.clone();
-        let to_square: &mut Square = string_to_square_mut(&mut board, to);
         let from_square: &Square = string_to_square(&board_copy, from);
+        {
+            let to_square: &mut Square = string_to_square_mut(&mut board, to);
 
-        to_square.piece = from_square.piece;
-        to_square.color = from_square.color;
+            if to_square.piece == PieceType::King {
+                state.win = true;
+            }
+            to_square.piece = from_square.piece;
+            to_square.color = from_square.color;
 
+            //Promotion
+            {
+                if from_square.piece == PieceType::Pawn
+                    && from_square.color == Color::White
+                    && to_square.rank == 8
+                {
+                    promote_pawn(to_square);
+                }
+                if from_square.piece == PieceType::Pawn
+                    && from_square.color == Color::Black
+                    && to_square.rank == 1
+                {
+                    promote_pawn(to_square);
+                }
+            }
+        }
+        //Castling
+        {
+            let to_square: &Square = string_to_square(&board_copy, to);
+            if from_square.piece == PieceType::King
+                && to_square.rank == 1
+                && to_square.file == 'c'
+                && from_square.has_moved == false
+            {
+                board.d1.piece = PieceType::Rook;
+                board.d1.color = Color::White;
+                board.a1.piece = PieceType::None;
+                board.a1.color = Color::None;
+            }
+            if from_square.piece == PieceType::King
+                && to_square.rank == 1
+                && to_square.file == 'g'
+                && from_square.has_moved == false
+            {
+                board.f1.piece = PieceType::Rook;
+                board.f1.color = Color::White;
+                board.h1.piece = PieceType::None;
+                board.h1.color = Color::None;
+            }
+            if from_square.piece == PieceType::King
+                && to_square.rank == 8
+                && to_square.file == 'c'
+                && from_square.has_moved == false
+            {
+                board.d8.piece = PieceType::Rook;
+                board.d8.color = Color::Black;
+                board.a8.piece = PieceType::None;
+                board.a8.color = Color::None;
+            }
+            if from_square.piece == PieceType::King
+                && to_square.rank == 8
+                && to_square.file == 'g'
+                && from_square.has_moved == false
+            {
+                board.f8.piece = PieceType::Rook;
+                board.f8.color = Color::Black;
+                board.h8.piece = PieceType::None;
+                board.h8.color = Color::None;
+            }
+        }
         let from_square_2: &mut Square = string_to_square_mut(&mut board, from);
 
         from_square_2.piece = PieceType::None;
         from_square_2.color = Color::None;
+        from_square_2.has_moved = true;
+        state.legal = true;
+    } else {
+        println!("Invalid move!");
+        state.legal = false;
+    }
+}
+
+fn promote_pawn(square: &mut Square) {
+    println!("Promote to piece: [Quen, Nite, Bish, Rook]");
+    let mut line: String = String::new();
+    io::stdin().read_line(&mut line).expect("Invalid piece!");
+    if line.contains("Quen") {
+        square.piece = PieceType::Quen;
+    } else if line.contains("Bish") {
+        square.piece = PieceType::Bish;
+    } else if line.contains("Nite") {
+        square.piece = PieceType::Nite;
+    } else if line.contains("Rook") {
+        square.piece = PieceType::Rook;
+    } else {
+        println!("Invalid piece!");
+        promote_pawn(square);
     }
 }
 
@@ -276,78 +500,428 @@ fn get_legal_moves<'a>(board: &'a Board, loc: &str) -> Vec<&'a Square> {
         }
         PieceType::Bish => {
             for i in 1..=8 {
-                possible_moves.push(string_to_square(
+                if string_to_square(
                     board,
                     &format!("{}{}", add_file(square.file, i), square.rank + i),
-                ));
-                possible_moves.push(string_to_square(
+                )
+                .piece
+                    == PieceType::None
+                {
+                    possible_moves.push(string_to_square(
+                        board,
+                        &format!("{}{}", add_file(square.file, i), square.rank + i),
+                    ));
+                } else if string_to_square(
+                    board,
+                    &format!("{}{}", add_file(square.file, i), square.rank + i),
+                )
+                .color
+                    != square.color
+                {
+                    possible_moves.push(string_to_square(
+                        board,
+                        &format!("{}{}", add_file(square.file, i), square.rank + i),
+                    ));
+                    break;
+                } else {
+                    break;
+                }
+            }
+            for i in 1..=8 {
+                if string_to_square(
                     board,
                     &format!("{}{}", sub_file(square.file, i), square.rank + i),
-                ));
-                possible_moves.push(string_to_square(
+                )
+                .piece
+                    == PieceType::None
+                {
+                    possible_moves.push(string_to_square(
+                        board,
+                        &format!("{}{}", sub_file(square.file, i), square.rank + i),
+                    ));
+                } else if string_to_square(
+                    board,
+                    &format!("{}{}", sub_file(square.file, i), square.rank + i),
+                )
+                .color
+                    != square.color
+                {
+                    possible_moves.push(string_to_square(
+                        board,
+                        &format!("{}{}", sub_file(square.file, i), square.rank + i),
+                    ));
+                    break;
+                } else {
+                    break;
+                }
+            }
+            for i in 1..=8 {
+                if string_to_square(
                     board,
                     &format!("{}{}", add_file(square.file, i), square.rank - i),
-                ));
-                possible_moves.push(string_to_square(
+                )
+                .piece
+                    == PieceType::None
+                {
+                    possible_moves.push(string_to_square(
+                        board,
+                        &format!("{}{}", add_file(square.file, i), square.rank - i),
+                    ));
+                } else if string_to_square(
+                    board,
+                    &format!("{}{}", add_file(square.file, i), square.rank - i),
+                )
+                .color
+                    != square.color
+                {
+                    possible_moves.push(string_to_square(
+                        board,
+                        &format!("{}{}", add_file(square.file, i), square.rank - i),
+                    ));
+                    break;
+                } else {
+                    break;
+                }
+            }
+            for i in 1..=8 {
+                if string_to_square(
                     board,
                     &format!("{}{}", sub_file(square.file, i), square.rank - i),
-                ));
+                )
+                .piece
+                    == PieceType::None
+                {
+                    possible_moves.push(string_to_square(
+                        board,
+                        &format!("{}{}", sub_file(square.file, i), square.rank - i),
+                    ));
+                } else if string_to_square(
+                    board,
+                    &format!("{}{}", sub_file(square.file, i), square.rank - i),
+                )
+                .color
+                    != square.color
+                {
+                    possible_moves.push(string_to_square(
+                        board,
+                        &format!("{}{}", sub_file(square.file, i), square.rank - i),
+                    ));
+                    break;
+                } else {
+                    break;
+                }
             }
         }
         PieceType::Rook => {
             for i in 1..=8 {
-                possible_moves.push(string_to_square(
-                    board,
-                    &format!("{}{}", square.file, square.rank + i),
-                ));
-                possible_moves.push(string_to_square(
+                if string_to_square(board, &format!("{}{}", square.file, square.rank + i)).piece
+                    == PieceType::None
+                {
+                    possible_moves.push(string_to_square(
+                        board,
+                        &format!("{}{}", square.file, square.rank + i),
+                    ));
+                } else if string_to_square(board, &format!("{}{}", square.file, square.rank + i))
+                    .color
+                    != square.color
+                {
+                    possible_moves.push(string_to_square(
+                        board,
+                        &format!("{}{}", square.file, square.rank + i),
+                    ));
+                    break;
+                } else {
+                    break;
+                }
+            }
+            for i in 1..=8 {
+                if string_to_square(
                     board,
                     &format!("{}{}", add_file(square.file, i), square.rank),
-                ));
-                possible_moves.push(string_to_square(
+                )
+                .piece
+                    == PieceType::None
+                {
+                    possible_moves.push(string_to_square(
+                        board,
+                        &format!("{}{}", add_file(square.file, i), square.rank),
+                    ));
+                } else if string_to_square(
                     board,
-                    &format!("{}{}", square.file, square.rank - i),
-                ));
-                possible_moves.push(string_to_square(
+                    &format!("{}{}", add_file(square.file, i), square.rank),
+                )
+                .color
+                    != square.color
+                {
+                    possible_moves.push(string_to_square(
+                        board,
+                        &format!("{}{}", add_file(square.file, i), square.rank),
+                    ));
+                    break;
+                } else {
+                    break;
+                }
+            }
+            for i in 1..=8 {
+                if string_to_square(board, &format!("{}{}", square.file, square.rank - i)).piece
+                    == PieceType::None
+                {
+                    possible_moves.push(string_to_square(
+                        board,
+                        &format!("{}{}", square.file, square.rank - i),
+                    ));
+                } else if string_to_square(board, &format!("{}{}", square.file, square.rank - i))
+                    .color
+                    != square.color
+                {
+                    possible_moves.push(string_to_square(
+                        board,
+                        &format!("{}{}", square.file, square.rank - i),
+                    ));
+                    break;
+                } else {
+                    break;
+                }
+            }
+            for i in 1..=8 {
+                if string_to_square(
                     board,
                     &format!("{}{}", sub_file(square.file, i), square.rank),
-                ));
+                )
+                .piece
+                    == PieceType::None
+                {
+                    possible_moves.push(string_to_square(
+                        board,
+                        &format!("{}{}", sub_file(square.file, i), square.rank),
+                    ));
+                } else if string_to_square(
+                    board,
+                    &format!("{}{}", sub_file(square.file, i), square.rank),
+                )
+                .color
+                    != square.color
+                {
+                    possible_moves.push(string_to_square(
+                        board,
+                        &format!("{}{}", sub_file(square.file, i), square.rank),
+                    ));
+                    break;
+                } else {
+                    break;
+                }
             }
         }
         PieceType::Quen => {
             for i in 1..=8 {
-                possible_moves.push(string_to_square(
-                    board,
-                    &format!("{}{}", square.file, square.rank + i),
-                ));
-                possible_moves.push(string_to_square(
+                if string_to_square(board, &format!("{}{}", square.file, square.rank + i)).piece
+                    == PieceType::None
+                {
+                    possible_moves.push(string_to_square(
+                        board,
+                        &format!("{}{}", square.file, square.rank + i),
+                    ));
+                } else if string_to_square(board, &format!("{}{}", square.file, square.rank + i))
+                    .color
+                    != square.color
+                {
+                    possible_moves.push(string_to_square(
+                        board,
+                        &format!("{}{}", square.file, square.rank + i),
+                    ));
+                    break;
+                } else {
+                    break;
+                }
+            }
+            for i in 1..=8 {
+                if string_to_square(
                     board,
                     &format!("{}{}", add_file(square.file, i), square.rank),
-                ));
-                possible_moves.push(string_to_square(
+                )
+                .piece
+                    == PieceType::None
+                {
+                    possible_moves.push(string_to_square(
+                        board,
+                        &format!("{}{}", add_file(square.file, i), square.rank),
+                    ));
+                } else if string_to_square(
                     board,
-                    &format!("{}{}", square.file, square.rank - i),
-                ));
-                possible_moves.push(string_to_square(
+                    &format!("{}{}", add_file(square.file, i), square.rank),
+                )
+                .color
+                    != square.color
+                {
+                    possible_moves.push(string_to_square(
+                        board,
+                        &format!("{}{}", add_file(square.file, i), square.rank),
+                    ));
+                    break;
+                } else {
+                    break;
+                }
+            }
+            for i in 1..=8 {
+                if string_to_square(board, &format!("{}{}", square.file, square.rank - i)).piece
+                    == PieceType::None
+                {
+                    possible_moves.push(string_to_square(
+                        board,
+                        &format!("{}{}", square.file, square.rank - i),
+                    ));
+                } else if string_to_square(board, &format!("{}{}", square.file, square.rank - i))
+                    .color
+                    != square.color
+                {
+                    possible_moves.push(string_to_square(
+                        board,
+                        &format!("{}{}", square.file, square.rank - i),
+                    ));
+                    break;
+                } else {
+                    break;
+                }
+            }
+            for i in 1..=8 {
+                if string_to_square(
                     board,
                     &format!("{}{}", sub_file(square.file, i), square.rank),
-                ));
-                possible_moves.push(string_to_square(
+                )
+                .piece
+                    == PieceType::None
+                {
+                    possible_moves.push(string_to_square(
+                        board,
+                        &format!("{}{}", sub_file(square.file, i), square.rank),
+                    ));
+                } else if string_to_square(
+                    board,
+                    &format!("{}{}", sub_file(square.file, i), square.rank),
+                )
+                .color
+                    != square.color
+                {
+                    possible_moves.push(string_to_square(
+                        board,
+                        &format!("{}{}", sub_file(square.file, i), square.rank),
+                    ));
+                    break;
+                } else {
+                    break;
+                }
+            }
+            for i in 1..=8 {
+                if string_to_square(
                     board,
                     &format!("{}{}", add_file(square.file, i), square.rank + i),
-                ));
-                possible_moves.push(string_to_square(
+                )
+                .piece
+                    == PieceType::None
+                {
+                    possible_moves.push(string_to_square(
+                        board,
+                        &format!("{}{}", add_file(square.file, i), square.rank + i),
+                    ));
+                } else if string_to_square(
+                    board,
+                    &format!("{}{}", add_file(square.file, i), square.rank + i),
+                )
+                .color
+                    != square.color
+                {
+                    possible_moves.push(string_to_square(
+                        board,
+                        &format!("{}{}", add_file(square.file, i), square.rank + i),
+                    ));
+                    break;
+                } else {
+                    break;
+                }
+            }
+            for i in 1..=8 {
+                if string_to_square(
                     board,
                     &format!("{}{}", sub_file(square.file, i), square.rank + i),
-                ));
-                possible_moves.push(string_to_square(
+                )
+                .piece
+                    == PieceType::None
+                {
+                    possible_moves.push(string_to_square(
+                        board,
+                        &format!("{}{}", sub_file(square.file, i), square.rank + i),
+                    ));
+                } else if string_to_square(
+                    board,
+                    &format!("{}{}", sub_file(square.file, i), square.rank + i),
+                )
+                .color
+                    != square.color
+                {
+                    possible_moves.push(string_to_square(
+                        board,
+                        &format!("{}{}", sub_file(square.file, i), square.rank + i),
+                    ));
+                    break;
+                } else {
+                    break;
+                }
+            }
+            for i in 1..=8 {
+                if string_to_square(
                     board,
                     &format!("{}{}", add_file(square.file, i), square.rank - i),
-                ));
-                possible_moves.push(string_to_square(
+                )
+                .piece
+                    == PieceType::None
+                {
+                    possible_moves.push(string_to_square(
+                        board,
+                        &format!("{}{}", add_file(square.file, i), square.rank - i),
+                    ));
+                } else if string_to_square(
+                    board,
+                    &format!("{}{}", add_file(square.file, i), square.rank - i),
+                )
+                .color
+                    != square.color
+                {
+                    possible_moves.push(string_to_square(
+                        board,
+                        &format!("{}{}", add_file(square.file, i), square.rank - i),
+                    ));
+                    break;
+                } else {
+                    break;
+                }
+            }
+            for i in 1..=8 {
+                if string_to_square(
                     board,
                     &format!("{}{}", sub_file(square.file, i), square.rank - i),
-                ));
+                )
+                .piece
+                    == PieceType::None
+                {
+                    possible_moves.push(string_to_square(
+                        board,
+                        &format!("{}{}", sub_file(square.file, i), square.rank - i),
+                    ));
+                } else if string_to_square(
+                    board,
+                    &format!("{}{}", sub_file(square.file, i), square.rank - i),
+                )
+                .color
+                    != square.color
+                {
+                    possible_moves.push(string_to_square(
+                        board,
+                        &format!("{}{}", sub_file(square.file, i), square.rank - i),
+                    ));
+                    break;
+                } else {
+                    break;
+                }
             }
         }
         PieceType::King => {
@@ -383,41 +957,139 @@ fn get_legal_moves<'a>(board: &'a Board, loc: &str) -> Vec<&'a Square> {
                 board,
                 &format!("{}{}", sub_file(square.file, 1), square.rank - 1),
             ));
+            //White queenside castle
+            if {
+                square.color == Color::White
+                    && square.has_moved == false
+                    && board.d1.piece == PieceType::None
+                    && board.c1.piece == PieceType::None
+                    && board.b1.piece == PieceType::None
+                    && board.a1.has_moved == false
+            } {
+                possible_moves.push(&board.c1);
+            }
+            //White kingside castle
+            if {
+                square.color == Color::White
+                    && square.has_moved == false
+                    && board.f1.piece == PieceType::None
+                    && board.g1.piece == PieceType::None
+                    && board.h1.has_moved == false
+            } {
+                possible_moves.push(&board.g1);
+            }
+            //Black queenside castle
+            if {
+                square.color == Color::Black
+                    && square.has_moved == false
+                    && board.d8.piece == PieceType::None
+                    && board.c8.piece == PieceType::None
+                    && board.b8.piece == PieceType::None
+                    && board.a8.has_moved == false
+            } {
+                possible_moves.push(&board.c8);
+            }
+            //Black kingside castle
+            if {
+                square.color == Color::Black
+                    && square.has_moved == false
+                    && board.f8.piece == PieceType::None
+                    && board.g8.piece == PieceType::None
+                    && board.h8.has_moved == false
+            } {
+                possible_moves.push(&board.g8);
+            }
         }
         PieceType::Pawn => {
-            if square.has_moved == false {
-                possible_moves.push(string_to_square(
-                    board,
-                    &format!("{}{}", square.file, square.rank + 2),
-                ));
-            }
-            possible_moves.push(string_to_square(
-                board,
-                &format!("{}{}", square.file, square.rank + 1),
-            ));
-            if string_to_square(
-                board,
-                &format!("{}{}", add_file(square.file, 1), square.rank + 1),
-            )
-            .piece
-                != PieceType::None
-            {
-                possible_moves.push(string_to_square(
+            if square.color == Color::White {
+                if square.has_moved == false
+                    && string_to_square(board, &format!("{}{}", square.file, square.rank + 1)).piece
+                        == PieceType::None
+                    && string_to_square(board, &format!("{}{}", square.file, square.rank + 2)).piece
+                        == PieceType::None
+                {
+                    possible_moves.push(string_to_square(
+                        board,
+                        &format!("{}{}", square.file, square.rank + 2),
+                    ));
+                }
+                if string_to_square(board, &format!("{}{}", square.file, square.rank + 1)).piece
+                    == PieceType::None
+                {
+                    possible_moves.push(string_to_square(
+                        board,
+                        &format!("{}{}", square.file, square.rank + 1),
+                    ));
+                }
+                if string_to_square(
                     board,
                     &format!("{}{}", add_file(square.file, 1), square.rank + 1),
-                ));
-            }
-            if string_to_square(
-                board,
-                &format!("{}{}", sub_file(square.file, 1), square.rank + 1),
-            )
-            .piece
-                != PieceType::None
-            {
-                possible_moves.push(string_to_square(
+                )
+                .piece
+                    != PieceType::None
+                {
+                    possible_moves.push(string_to_square(
+                        board,
+                        &format!("{}{}", add_file(square.file, 1), square.rank + 1),
+                    ));
+                }
+                if string_to_square(
                     board,
                     &format!("{}{}", sub_file(square.file, 1), square.rank + 1),
-                ));
+                )
+                .piece
+                    != PieceType::None
+                {
+                    possible_moves.push(string_to_square(
+                        board,
+                        &format!("{}{}", sub_file(square.file, 1), square.rank + 1),
+                    ));
+                }
+            }
+            if square.color == Color::Black {
+                if square.has_moved == false
+                    && string_to_square(board, &format!("{}{}", square.file, square.rank - 1)).piece
+                        == PieceType::None
+                    && string_to_square(board, &format!("{}{}", square.file, square.rank - 2)).piece
+                        == PieceType::None
+                {
+                    possible_moves.push(string_to_square(
+                        board,
+                        &format!("{}{}", square.file, square.rank - 2),
+                    ));
+                }
+                if string_to_square(board, &format!("{}{}", square.file, square.rank - 1)).piece
+                    == PieceType::None
+                {
+                    possible_moves.push(string_to_square(
+                        board,
+                        &format!("{}{}", square.file, square.rank - 1),
+                    ));
+                }
+                if string_to_square(
+                    board,
+                    &format!("{}{}", add_file(square.file, 1), square.rank - 1),
+                )
+                .piece
+                    != PieceType::None
+                {
+                    possible_moves.push(string_to_square(
+                        board,
+                        &format!("{}{}", add_file(square.file, 1), square.rank - 1),
+                    ));
+                }
+                if string_to_square(
+                    board,
+                    &format!("{}{}", sub_file(square.file, 1), square.rank - 1),
+                )
+                .piece
+                    != PieceType::None
+                {
+                    possible_moves.push(string_to_square(
+                        board,
+                        &format!("{}{}", sub_file(square.file, 1), square.rank - 1),
+                    ));
+                }
             }
         }
         PieceType::None => (),
@@ -624,8 +1296,8 @@ fn string_to_square_mut<'a>(board: &'a mut Board, square: &str) -> &'a mut Squar
     };
 }
 
-fn add_file(a: char, b: u8) -> char {
-    let mut value: u8;
+fn add_file(a: char, b: i8) -> char {
+    let mut value: i8;
     match a {
         'a' => value = 1,
         'b' => value = 2,
@@ -651,8 +1323,8 @@ fn add_file(a: char, b: u8) -> char {
     }
 }
 
-fn sub_file(a: char, b: u8) -> char {
-    let mut value: u8;
+fn sub_file(a: char, b: i8) -> char {
+    let mut value: i8;
     match a {
         'a' => value = 1,
         'b' => value = 2,
@@ -685,7 +1357,7 @@ fn create_board() -> Board {
             rank: (1),
             piece: (PieceType::Rook),
             color: (Color::White),
-            has_moved: true,
+            has_moved: false,
         },
         a2: Square {
             file: 'a',
@@ -734,7 +1406,7 @@ fn create_board() -> Board {
             rank: 8,
             piece: PieceType::Rook,
             color: Color::Black,
-            has_moved: true,
+            has_moved: false,
         },
         b1: Square {
             file: 'b',
@@ -909,7 +1581,7 @@ fn create_board() -> Board {
             rank: 1,
             piece: PieceType::King,
             color: Color::White,
-            has_moved: true,
+            has_moved: false,
         },
         e2: Square {
             file: 'e',
@@ -958,7 +1630,7 @@ fn create_board() -> Board {
             rank: 8,
             piece: PieceType::King,
             color: Color::Black,
-            has_moved: true,
+            has_moved: false,
         },
         f1: Square {
             file: 'f',
@@ -1077,7 +1749,7 @@ fn create_board() -> Board {
             rank: 1,
             piece: PieceType::Rook,
             color: Color::White,
-            has_moved: true,
+            has_moved: false,
         },
         h2: Square {
             file: 'h',
@@ -1126,7 +1798,7 @@ fn create_board() -> Board {
             rank: 3,
             piece: PieceType::Rook,
             color: Color::Black,
-            has_moved: true,
+            has_moved: false,
         },
         i9: Square {
             file: 'i',
